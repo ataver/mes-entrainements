@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes entraînements</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://raw.githubusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entraînements">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icone-192.png">
+<link rel="apple-touch-icon" href="./icone-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<p id="attente" class="msg">Chargement de vos séances…</p>
+<section id="connexion" class="pt" hidden>
+  <form class="card">
+    <h1>Mes entraînements</h1>
+    <label for="cle">Clé d'accès</label>
+    <input type="text" name="username" value="entrainements" autocomplete="username" hidden>
+    <input type="password" id="cle" autocomplete="current-password" required>
+    <p id="cle-erreur" role="alert"></p>
+    <button type="submit">Ouvrir</button>
+  </form>
+</section>
+<main class="pt" id="appli" hidden>
+  <header>
+    <h1 id="titre">Mes entraînements</h1>
+    <p class="lead">Sur les 12 derniers mois, <b><span id="an-heures">—</span> heures</b> d'entraînement, soit <span id="an-var">—</span> par rapport aux 12 mois précédents. Ces quatre dernières semaines : <b><span id="sem-recent">—</span> h par semaine</b>, pour une moyenne de <span id="sem-an">—</span> h sur l'année.</p>
+    <p class="statut"><span id="statut" role="status"></span> <button type="button" id="verifier">Actualiser</button></p>
+  </header>
+
+  <section class="card" id="dernieres">
+    <div class="head"><h2>Dernières séances</h2></div>
+    <ul class="seances" id="seances"></ul>
+  </section>
+
+  <section class="card" id="volume">
+    <div class="head">
+      <div><h2 id="volume-titre">Volume par mois et par sport</h2></div>
+      <div class="seg" role="group" aria-label="Période" data-choix="periode" data-pour="mois">
+        <button type="button" value="2ans" aria-pressed="true">2 ans</button>
+        <button type="button" value="tout" aria-pressed="false">Tout</button>
+      </div>
+      <div class="seg" role="group" aria-label="Mesure affichée" data-choix="mesure" data-pour="mois">
+        <button type="button" value="heures" aria-pressed="true">Heures</button>
+        <button type="button" value="dplus" aria-pressed="false">D+</button>
+        <button type="button" value="charge" aria-pressed="false">Charge</button>
+      </div>
+    </div>
+    <ul class="leg"><li><i data-c="Course"></i>Course</li><li><i data-c="Vélo"></i>Vélo</li><li><i data-c="Natation"></i>Natation</li><li><i data-c="Ski de randonnée"></i>Ski de randonnée</li><li><i data-c="Autres"></i>Autres</li></ul>
+    <div class="plot" data-dessin="mois" style="min-height:320px"></div>
+  </section>
+
+  <section aria-labelledby="douze">
+  <h2 id="douze">12 derniers mois</h2>
+  <div class="kpis">
+    <div class="card kpi"><p class="l">Dénivelé positif</p><p class="v"><span id="k-dplus">—</span> m</p><p class="c"><span id="v-dplus">—</span> en un an</p></div>
+    <div class="card kpi"><p class="l">Course à pied</p><p class="v"><span id="k-course">—</span> km</p><p class="c"><span id="v-course">—</span> en un an</p></div>
+    <div class="card kpi"><p class="l">Vélo</p><p class="v"><span id="k-velo">—</span> km</p><p class="c"><span id="v-velo">—</span> en un an</p></div>
+    <div class="card kpi"><p class="l">Ski de randonnée</p><p class="v"><span id="k-ski">—</span> h</p><p class="c">contre <span id="v-ski">—</span> h l'année d'avant</p></div>
+  </div>
+  </section>
+
+  <div class="two">
+    <section class="card" id="forme">
+      <div class="head"><div><h2 id="forme-titre">Charge récente et charge habituelle</h2><p class="sub">Charge cardio moyenne par jour. Quand les 7 jours passent au-dessus des 28 jours, vous faites plus que d'habitude.</p></div></div>
+      <ul class="leg"><li><i class="ln" data-c="c7"></i>7 derniers jours</li><li><i class="ln" data-c="c28"></i>28 derniers jours</li></ul>
+      <div class="plot" data-dessin="forme" style="min-height:260px"></div>
+    </section>
+
+    <section class="card" id="annees">
+      <div class="head"><div><h2 id="annees-titre">Heures par an</h2><p class="sub" id="note-ans"></p></div></div>
+      <ul class="leg"><li><i data-c="Course"></i>Course</li><li><i data-c="Vélo"></i>Vélo</li><li><i data-c="Natation"></i>Natation</li><li><i data-c="Ski de randonnée"></i>Ski de randonnée</li><li><i data-c="Autres"></i>Autres</li></ul>
+      <div class="plot" data-dessin="ans" style="min-height:290px"></div>
+    </section>
+  </div>
+
+    <section class="card" id="vitesse">
+      <div class="head">
+        <div><h2 id="vitesse-titre">Vitesse en course</h2><p class="sub">Meilleur passage de chaque sortie sur la distance choisie. Plus haut, c'est plus rapide.</p></div>
+        <div class="seg" role="group" aria-label="Distance" data-choix="distance" data-pour="vitesse">
+          <button type="button" value="t5" aria-pressed="false">5 km</button>
+          <button type="button" value="t10" aria-pressed="true">10 km</button>
+          <button type="button" value="t21" aria-pressed="false">Semi</button>
+        </div>
+      </div>
+      <div class="plot" data-dessin="vitesse" style="min-height:280px"></div>
+    </section>
+
+  <div class="two">
+    <section class="card" id="journees">
+      <div class="head"><div><h2 id="journees-titre">Les huit plus grosses journées</h2><p class="sub">Classées par charge cardio, à la date de départ.</p></div></div>
+      <div class="rows" data-dessin="jours" style="min-height:360px"></div>
+    </section>
+    <div class="pile">
+    <section class="card" id="intensite">
+      <div class="head"><div><h2 id="intensite-titre">Répartition de l'intensité</h2><p class="sub">Part du temps selon la fréquence cardiaque, tous sports, avec les mêmes seuils chaque année.</p></div></div>
+      <ul class="leg"><li><i data-c="z1"></i><span id="z-bas"></span></li><li><i data-c="z2"></i><span id="z-moyen"></span></li><li><i data-c="z3"></i><span id="z-haut"></span></li></ul>
+      <div class="rows" data-dessin="zones" style="min-height:220px"></div>
+    </section>
+    <section class="card" id="records">
+      <div class="head"><div><h2 id="records-titre">Meilleurs temps en course</h2><p class="sub">Relevés au GPS pendant les sorties. Ce ne sont pas des temps officiels.</p></div></div>
+      <table>
+        <thead><tr><th>Distance</th><th>Temps</th><th>Par km</th><th>Date</th></tr></thead>
+        <tbody data-dessin="records"></tbody>
+      </table>
+    </section>
+    </div>
+  </div>
+
+  <details id="notes"><summary>Comment ces chiffres sont calculés</summary>
+    <ul id="liste-notes"></ul>
+  </details>
+</main>
+<script src="./d3.min.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
