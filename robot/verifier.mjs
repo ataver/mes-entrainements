@@ -1,7 +1,7 @@
 // Lancé par GitHub Actions : demande à Polar les nouvelles séances et met à jour docs/donnees/recent.chiffre.
 // Le dépôt et ses journaux sont publics : ne rien afficher de personnel ici.
-import { readFile, writeFile } from "node:fs/promises";
-import { chiffrer, dechiffrer } from "../docs/chiffre.js";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { chiffrer, dechiffrer, nomFiche } from "../docs/chiffre.js";
 import { convertir, lireFit, VERSION } from "../docs/conversion.js";
 
 const POLAR = process.env.POLAR_URL || "https://www.polaraccesslink.com/v3";
@@ -32,7 +32,13 @@ try {
     const fit = await polar(`/exercises/${id}/fit`, "*/*");
     let resume = {};
     if (fit.status === 200) try { resume = lireFit(await fit.arrayBuffer()); } catch { console.log("Un fichier FIT n'a pas pu être lu."); }
-    etat.lignes[e.id] = { ...convertir(await detail.json(), resume, reglages), envoi: e.upload_time };
+    const { ligne, fiche } = convertir(await detail.json(), resume, reglages);
+    if (fiche) {
+      ligne.fiche = await nomFiche(e.id, cle);
+      await mkdir(new URL("fiches/", DOSSIER), { recursive: true });
+      await writeFile(new URL(`fiches/${ligne.fiche}.chiffre`, DOSSIER), await chiffrer(fiche, cle));
+    }
+    etat.lignes[e.id] = { ...ligne, envoi: e.upload_time };
   }
   const c = await polar("/users/cardio-load/period/days/180");
   if (c.status === 200) {
